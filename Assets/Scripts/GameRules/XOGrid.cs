@@ -16,9 +16,9 @@ public class XOGrid : MonoBehaviour
         buttons[id].value.text = value;
 
         if (value == "O")
-            buttons[id].value.color = Color.blue;
-        else
             buttons[id].value.color = Color.red;
+        else
+            buttons[id].value.color = Color.blue;
 
         if (IsWin() || IsLose())
             FindAnyObjectByType<TurnManager>().DisplayResults();

@@ -26,12 +26,12 @@ public class TurnManager : MonoBehaviour
 
         if (playerTurn)
         {
-            resultText.color = Color.blue;
+            resultText.color = Color.red;
             resultText.text = "You Win! :]";
         }
         else
         {
-            resultText.color = Color.red;
+            resultText.color = Color.blue;
             resultText.text = "You Lose! :[";
         }
     }
