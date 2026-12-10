@@ -3,11 +3,10 @@ using UnityEngine;
 
 public class XOGrid : MonoBehaviour
 {
-    [SerializeField] WinningGrids winningGrids;
-    [SerializeField] LosingGrids losingGrids;
-
     public string[] grid = new string[] { "", "", "", "", "", "", "", "", "" };
     public GridButton[] buttons;
+
+    public bool draw = false;
 
     public void UpdateGrid(int id, string value)
     {
@@ -22,19 +21,38 @@ public class XOGrid : MonoBehaviour
 
         if (IsWin() || IsLose())
             FindAnyObjectByType<TurnManager>().DisplayResults();
+
+        if (IsDraw())
+        {
+            draw = true;
+            FindAnyObjectByType<TurnManager>().DisplayResults();
+        }
     }
 
     public bool IsWin()
     {
-        if (winningGrids.CompareGrids(grid))
+        GridPatterns pattern = new GridPatterns();
+        if (pattern.ComparePatterns(grid, "O"))
             return true;
         return false;
     }
 
     public bool IsLose()
     {
-        if (losingGrids.CompareGrids(grid))
+        GridPatterns pattern = new GridPatterns();
+        if (pattern.ComparePatterns(grid, "X"))
             return true;
+
+        return false;
+    }
+
+    public bool IsDraw()
+    {
+        int matches = 0;
+        for (int i = 0; i < grid.Length; i++)
+            if (grid[i] != "") matches++;
+
+        if (!IsWin() && !IsLose() && matches == grid.Length) return true;
 
         return false;
     }
@@ -49,5 +67,7 @@ public class XOGrid : MonoBehaviour
 
         for (int i = 0; i < grid.Length; i++)
             grid[i] = "";
+
+        draw = false;
     }
 }

@@ -34,6 +34,12 @@ public class TurnManager : MonoBehaviour
             resultText.color = Color.blue;
             resultText.text = "You Lose! :[";
         }
+
+        if (grid.draw)
+        {
+            resultText.color = Color.purple;
+            resultText.text = "Draw! :/";
+        }
     }
 
     public void CloseResults()
