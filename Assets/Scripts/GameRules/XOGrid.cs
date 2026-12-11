@@ -19,31 +19,33 @@ public class XOGrid : MonoBehaviour
         else
             buttons[id].value.color = Color.blue;
 
-        if (IsWin() || IsLose())
-            FindAnyObjectByType<TurnManager>().DisplayResults();
+        int gridPat = IsWin();
+
+        int windex = IsWin();
+        int losdex = IsLose();
+        if (windex < 9)
+            FindAnyObjectByType<TurnManager>().DisplayResults(windex);
+
+        if (losdex < 9)
+            FindAnyObjectByType<TurnManager>().DisplayResults(losdex);
 
         if (IsDraw())
         {
             draw = true;
-            FindAnyObjectByType<TurnManager>().DisplayResults();
+            FindAnyObjectByType<TurnManager>().DisplayResults(9);
         }
     }
 
-    public bool IsWin()
+    public int IsWin()
     {
         GridPatterns pattern = new GridPatterns();
-        if (pattern.ComparePatterns(grid, "O"))
-            return true;
-        return false;
+        return pattern.ComparePatterns(grid, "O");
     }
 
-    public bool IsLose()
+    public int IsLose()
     {
         GridPatterns pattern = new GridPatterns();
-        if (pattern.ComparePatterns(grid, "X"))
-            return true;
-
-        return false;
+        return pattern.ComparePatterns(grid, "X");
     }
 
     public bool IsDraw()
@@ -51,8 +53,8 @@ public class XOGrid : MonoBehaviour
         int matches = 0;
         for (int i = 0; i < grid.Length; i++)
             if (grid[i] != "") matches++;
-
-        if (!IsWin() && !IsLose() && matches == grid.Length) return true;
+        if (IsWin() == 9 && IsLose() == 9)
+            if (matches == grid.Length) return true;
 
         return false;
     }

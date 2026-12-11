@@ -5,21 +5,36 @@ public class GridPatterns
     public string character = "O";
     public string[][] examples = new string[8][];
 
-    public bool ComparePatterns(string[] grid, string newCharacter)
+    public int ComparePatterns(string[] grid, string newCharacter)
     {
         character = newCharacter;
         SetUpExamples();
-        foreach (string[] ex in examples)
+        for (int j = 0; j < examples.Length; j++)
         {
             int matches = 0;
-            for (int i = 0; i < ex.Length; i++)
+            for (int i = 0; i < examples[j].Length; i++)
             {
-                if (ex[i] == grid[i] && ex[i] != "")
+                if (examples[j][i] == grid[i] && examples[j][i] != "")
                     matches++;
             }
-            if (matches == 3) return true;
+            if (matches == 3) return j;
         }
 
+        return 9;
+    }
+
+    public bool CheckForFilled(string[] grid)
+    {
+        int filled = 0;
+
+        for (int i = 0; i < grid.Length; i++)
+        {
+            if (grid[i] != "")
+                filled++;
+        }
+
+        if (filled == 8)
+            return true;
         return false;
     }
 
