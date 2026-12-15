@@ -19,6 +19,10 @@ public class BreadthFirstSearch : MonoBehaviour
         {
             PatternNode currentNode = queue.Dequeue();
 
+            GridPatterns grid = new GridPatterns();
+            if (grid.CheckForFilled(currentNode.pattern) || grid.ComparePatterns(currentNode.pattern, currentNode.shape) < 9)
+                continue;
+
             List<PatternNode> branch = new List<PatternNode>();
             if (currentNode.shape == "O")
                 branch = ExpandNode(currentNode.pattern, "X");

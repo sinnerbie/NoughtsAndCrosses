@@ -3,66 +3,91 @@ using UnityEngine;
 
 public class MiniMax : MonoBehaviour
 {
-    public List<PatternNode> CreateGraph(string[] start)
+    public int FindBestMove(string[] board)
     {
-        Queue<PatternNode> queue = new Queue<PatternNode>();
-        HashSet<PatternNode> visited = new HashSet<PatternNode>();
-        List<PatternNode> graph = new List<PatternNode>();
-        PatternNode firstNode = new PatternNode("O", start, 9);
-        queue.Enqueue(firstNode);
-        visited.Add(firstNode);
-        graph.Add(firstNode);
+        if (board[4] == "") // limit player's options by taking the middle square
+            return 4;
+        int bestMove = -1;
+        float bestScore = Mathf.Infinity;
 
-        while (queue.Count > 0)
+        string msg = "";
+        foreach (string st in board)
+            msg += st + ", ";
+        Debug.Log(msg);
+
+        for (int i = 0; i < board.Length; i++)
         {
-            PatternNode currentNode = queue.Dequeue();
-
-            GridPatterns grid = new GridPatterns();
-            if (grid.CheckForFilled(currentNode.pattern) || grid.ComparePatterns(currentNode.pattern, currentNode.shape) < 9)
-                continue;
-
-            List<PatternNode> branch = new List<PatternNode>();
-            if (currentNode.shape == "O")
-                branch = ExpandNode(currentNode.pattern, "X");
-            else
-                branch = ExpandNode(currentNode.pattern, "O");
-
-            currentNode.childNodes = branch;
-
-            foreach (PatternNode pn in currentNode.childNodes)
+            if (board[i] == "")
             {
-                PatternNode next = pn;
-                if (!visited.Contains(next))
+                board[i] = "X";
+                float score = MinMax(board, 0, false);
+                board[i] = "";
+
+                if (score < bestScore)
                 {
-                    queue.Enqueue(next);
-                    visited.Add(next);
-                    graph.Add(next);
+                    bestScore = score;
+                    bestMove = i;
                 }
             }
         }
 
-        return graph;
-    }
-    
-    void MinMax()
-    {
+        Debug.Log(bestScore);
+        Debug.Log(bestMove);
 
+        return bestMove;
     }
 
-    List<PatternNode> ExpandNode(string[] pattern, string shape)
+    float MinMax(string[] board, int depth, bool isMaximizing)
     {
-        List<PatternNode> expandedNodes = new List<PatternNode>();
-
-        for (int i = 0; i < pattern.Length; i++)
+        GridPatterns grid = new GridPatterns();
+        if (grid.ComparePatterns(board, "X") != 9) // I win
         {
-            if (pattern[i] == "")
-            {
-                string[] newPattern = (string[])pattern.Clone();
-                newPattern[i] = shape;
-                expandedNodes.Add(new PatternNode(shape, newPattern, i));
-            }
+            Debug.Log("Depth: " + depth + " Best Score: 1");
+            return 1;
+        }
+        if (grid.ComparePatterns(board, "O") != 9) // Player wins
+        {
+            Debug.Log("Depth: " + depth + " Best Score: -1");
+            return -1;
         }
 
-        return expandedNodes;
+        if (grid.CheckForFilled(board)) // Draw
+        {
+            Debug.Log("Depth: " + depth + " Best Score: 0");
+            return 0;
+        }
+
+        if (isMaximizing)
+        {
+            float bestScore = Mathf.NegativeInfinity;
+            for (int i = 0; i < board.Length; i++)
+            {
+                if (board[i] == "")
+                {
+                    board[i] = "X";
+                    float score = MinMax(board, depth + 1, false);
+                    board[i] = "";
+                    bestScore = Mathf.Max(score, bestScore);
+                }
+            }
+            Debug.Log("Depth: " + depth + " Best Score: " + bestScore);
+            return bestScore;
+        }
+        else
+        {
+            float bestScore = Mathf.Infinity;
+            for (int i = 0; i < board.Length; i++)
+            {
+                if (board[i] == "")
+                {
+                    board[i] = "O";
+                    float score = MinMax(board, depth + 1, true);
+                    board[i] = "";
+                    bestScore = Mathf.Min(score, bestScore);
+                }
+            }
+            Debug.Log("Depth: " + depth + " Best Score: " + bestScore);
+            return bestScore;
+        }
     }
 }

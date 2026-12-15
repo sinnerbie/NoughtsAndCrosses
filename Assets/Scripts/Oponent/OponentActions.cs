@@ -19,7 +19,11 @@ public class OponentActions : MonoBehaviour
             List<PatternNode> graph = new List<PatternNode>();
             graph = _BFS.CreateGraph(_grid.grid);
             int index = _BFS.FindPath(_grid.grid, _BFS.BFS(graph));
-            Debug.Log("Index was " + index);
+            gridPositions[index].onClick.Invoke();
+        }
+        else
+        {
+            int index = _miniMax.FindBestMove(_grid.grid);
             gridPositions[index].onClick.Invoke();
         }
     }

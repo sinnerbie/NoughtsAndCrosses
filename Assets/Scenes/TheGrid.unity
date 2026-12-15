@@ -3944,7 +3944,7 @@ MonoBehaviour:
   - {fileID: 606644720}
   - {fileID: 1903106616}
   - {fileID: 1051801481}
-  perfectFoe: 0
+  perfectFoe: 1
 --- !u!4 &1632642668
 Transform:
   m_ObjectHideFlags: 0
