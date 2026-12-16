@@ -5,10 +5,10 @@ public class MiniMax : MonoBehaviour
 {
     public int FindBestMove(string[] board)
     {
-        if (board[4] == "") // limit player's options by taking the middle square
-            return 4;
+        /*if (board[4] == "") // limit player's options by taking the middle square
+            return 4;*/
         int bestMove = -1;
-        float bestScore = Mathf.Infinity;
+        float bestScore = Mathf.NegativeInfinity;
 
         string msg = "";
         foreach (string st in board)
@@ -23,7 +23,7 @@ public class MiniMax : MonoBehaviour
                 float score = MinMax(board, 0, false);
                 board[i] = "";
 
-                if (score < bestScore)
+                if (score > bestScore)
                 {
                     bestScore = score;
                     bestMove = i;
@@ -43,12 +43,12 @@ public class MiniMax : MonoBehaviour
         if (grid.ComparePatterns(board, "X") != 9) // I win
         {
             Debug.Log("Depth: " + depth + " Best Score: 1");
-            return 1;
+            return 10 - depth;
         }
         if (grid.ComparePatterns(board, "O") != 9) // Player wins
         {
             Debug.Log("Depth: " + depth + " Best Score: -1");
-            return -1;
+            return depth - 10;
         }
 
         if (grid.CheckForFilled(board)) // Draw

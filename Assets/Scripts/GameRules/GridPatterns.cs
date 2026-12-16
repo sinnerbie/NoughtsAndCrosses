@@ -9,15 +9,21 @@ public class GridPatterns
     {
         character = newCharacter;
         SetUpExamples();
+        
         for (int j = 0; j < examples.Length; j++)
         {
-            int matches = 0;
+            bool match = true;
             for (int i = 0; i < examples[j].Length; i++)
             {
-                if (examples[j][i] == grid[i] && examples[j][i] != "")
-                    matches++;
+                if (examples[j][i] != "" && grid[i] != examples[j][i])
+                {
+                    match = false;
+                    break;
+                }
             }
-            if (matches == 3) return j;
+
+            if (match)
+                return j;
         }
 
         return 9;
@@ -25,17 +31,13 @@ public class GridPatterns
 
     public bool CheckForFilled(string[] grid)
     {
-        int filled = 0;
-
         for (int i = 0; i < grid.Length; i++)
         {
-            if (grid[i] != "")
-                filled++;
+            if (grid[i] == "")
+                return false;
         }
 
-        if (filled == 8)
-            return true;
-        return false;
+        return true;
     }
 
     void SetUpExamples()

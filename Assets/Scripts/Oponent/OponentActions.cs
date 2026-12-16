@@ -12,6 +12,27 @@ public class OponentActions : MonoBehaviour
 
     public bool perfectFoe = false;
 
+    void Start()
+    {
+        string[] board = new string[]
+        {
+            "X", "O", "X",
+            "O", "X", "O",
+            "O", "O", "X"
+        };
+
+        string[] board2 = new string[]
+        {
+            "X", "O", "X",
+            "O", "X", "O",
+            "O", "O", "O"
+        };
+
+        GridPatterns grid = new GridPatterns();
+        Debug.Log("X wins with pattern " + grid.ComparePatterns(board, "X"));
+        Debug.Log("O wins with pattern " + grid.ComparePatterns(board2, "O"));
+    }
+
     public void PlaceIcon()
     {
         if (!perfectFoe)
