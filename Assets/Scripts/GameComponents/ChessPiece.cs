@@ -75,13 +75,9 @@ public class ChessPiece : ScriptableObject
             {
                 if (pos[x, y] == 1)
                 {
-                    Debug.Log("Found a 1");
-                    Vector2 newPos = new Vector2((x - 6) + currentPosition.x, (y - 6) + currentPosition.y);
+                    Vector2 newPos = new Vector2((x - 7) + currentPosition.x, (y - 7) + currentPosition.y);
                     if (newPos.x < 8 && newPos.y < 8 && newPos.x > -1 && newPos.y > -1)
-                    {
-                        Debug.Log("x." + newPos.x + " y." + newPos.y);
                         adjustedPositions.Add(newPos);
-                    }
                 }
             }
         }

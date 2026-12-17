@@ -5,13 +5,10 @@ using UnityEngine.EventSystems;
 public class BoardTile : MonoBehaviour
 {
     SpriteRenderer sprite;
+
     void Awake()
     {
         sprite = GetComponent<SpriteRenderer>();
-        EventTrigger trigger = GetComponent<EventTrigger>();
-        EventTrigger.Entry entry = new EventTrigger.Entry();
-        entry.eventID = EventTriggerType.PointerClick;
-        entry.callback.AddListener((data) => { SendPosition((PointerEventData)data); });
     }
 
     public void UpdateColor(Color newColor)
@@ -22,7 +19,7 @@ public class BoardTile : MonoBehaviour
             sprite.color = newColor;
     }
 
-    public void SendPosition(PointerEventData data)
+    public void SendPosition()
     {
         FindAnyObjectByType<PlayerInteractionHandler>().SelectTile(transform.position);
     }
