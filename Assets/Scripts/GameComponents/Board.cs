@@ -1,10 +1,22 @@
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 
 [System.Serializable]
 public class BoardRow
 {
     public List<ChessPiece> column = new List<ChessPiece>();
+
+    public BoardRow Clone()
+    {
+        return new BoardRow
+        {
+            column = this.column.Select(obj => obj != null
+                ? Object.Instantiate(obj) : null)
+            .ToList()
+        };
+    }
 }
 
 public class Board : MonoBehaviour
@@ -179,5 +191,123 @@ public class Board : MonoBehaviour
         ChessBoard[(int)piece.currentPosition.x].column[(int)piece.currentPosition.y] = null;
 
         piece.MoveToSelectedPosition(newPos);
+    }
+
+    public bool CheckForCheck(string owner, List<BoardRow> board)
+    {
+        // is King threatened?
+        List<Vector2> playersTakePositions = TakeKingPositions(owner, board);
+        if (playersTakePositions.Count == 0) return false;
+        // can King escape?
+        if (CanKingEscape(owner, board)) return true;
+        // is threatening piece not capturable?
+        if (CanCaptureThreateningPiece(owner, board)) return false;
+
+
+        return true;
+    }
+
+    public List<Vector2> TakeKingPositions(string owner, List<BoardRow> board)
+    {
+        List<Vector2> playersTakePositions = new List<Vector2>();
+        foreach (BoardRow column in board)
+        {
+            foreach (ChessPiece piece in column.column)
+            {
+                if (piece != null)
+                {
+                    if (piece.owner == owner)
+                    {
+                        List<Vector2> piecePositions = piece.PossibleTakePositions(board);
+                        foreach (Vector2 pos in piecePositions)
+                        {
+                            if (board[(int)pos.x].column[(int)pos.y].pieceType == ChessPiece.Type.King &&
+                                board[(int)pos.x].column[(int)pos.y].owner != owner)
+                                playersTakePositions.Add(pos);
+                        }
+                    }
+                }
+            }
+        }
+        return playersTakePositions;
+    }
+
+    public bool CanKingEscape(string owner, List<BoardRow> board)
+    {
+        // find possible moves
+        ChessPiece king = null;
+        foreach (BoardRow column in board)
+            foreach (ChessPiece piece in column.column)
+                if (piece != null && piece.pieceType == ChessPiece.Type.King && piece.owner != owner) king = piece;
+        List<Vector2> newPositions = king.PossiblePositions(board);
+        List<Vector2> newTakePositions = king.PossibleTakePositions(board);
+        foreach (Vector2 pos in newTakePositions) newPositions.Add(pos);
+        if (newPositions.Count == 0) return false;
+
+        // check for and validate escape route
+        List<Vector2> validEscape = new List<Vector2>();
+        foreach (Vector2 pos in newPositions)
+        {
+            List<BoardRow> newBoard = board.Select(item => item.Clone()).ToList();
+            newBoard[(int)king.currentPosition.x].column[(int)king.currentPosition.y] = null;
+            newBoard[(int)pos.x].column[(int)pos.y] = king;
+            List<Vector2> kingTakePositions = TakeKingPositions(owner, newBoard);
+            foreach (Vector2 tp in kingTakePositions) validEscape.Add(tp);
+        }
+        if (validEscape.Count == 0) return true;
+        return false;
+    }
+
+    public bool CanCaptureThreateningPiece(string owner, List<BoardRow> board)
+    {
+        List<ChessPiece> threats = new List<ChessPiece>();
+        foreach (BoardRow column in board)
+        {
+            foreach (ChessPiece piece in column.column)
+            {
+                if (piece != null)
+                {
+                    if (piece.owner == owner)
+                    {
+                        List<Vector2> piecePositions = piece.PossibleTakePositions(board);
+                        foreach (Vector2 pos in piecePositions)
+                        {
+                            if (board[(int)pos.x].column[(int)pos.y].pieceType == ChessPiece.Type.King &&
+                                board[(int)pos.x].column[(int)pos.y].owner != owner)
+                                threats.Add(piece);
+                        }
+                    }
+                }
+            }
+        }
+        if (threats.Count > 1) return false;
+        List<ChessPiece> takenThreats = new List<ChessPiece>();
+        foreach (BoardRow column in board)
+        {
+            foreach (ChessPiece piece in column.column)
+            {
+                if (piece != null)
+                {
+                    if (piece.owner != owner)
+                    {
+                        List<Vector2> newPos = piece.PossibleTakePositions(board);
+                        foreach (Vector2 pos in newPos)
+                        {
+                            foreach (ChessPiece threat in threats)
+                            {
+                                if (threat.currentPosition == pos)
+                                {
+                                    if (!takenThreats.Contains(threat))
+                                        takenThreats.Add(threat);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (takenThreats.Count >= threats.Count) return true;
+        else
+            return false;
     }
 }

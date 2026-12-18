@@ -35,11 +35,9 @@ public class PlayerInteractionHandler : MonoBehaviour
 
     public void SelectTile(Vector2 tilePos)
     {
-        if (selectedPiece != null)
-        {
+        if (selectedPiece.owner == "player")
             board.MovePiece(selectedPiece, tilePos);
-            ClosePossibleMoves();
-        }
+        ClosePossibleMoves();
     }
 
     public void ShowPossibleMoves(List<Vector2> pos, List<Vector2> take)
@@ -52,7 +50,7 @@ public class PlayerInteractionHandler : MonoBehaviour
                     tile.transform.position.y == position.y)
                 {
                     tile.SetActive(true);
-                    tile.GetComponent<BoardTile>().UpdateColor(new Color32(0, 255, 0, 127));
+                    tile.GetComponent<BoardTile>().UpdateColor(new Color32(0, 127, 255, 127));
                 }
             }
         }

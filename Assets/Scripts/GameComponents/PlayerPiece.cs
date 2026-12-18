@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class PlayerPiece : MonoBehaviour
 {
@@ -10,7 +9,6 @@ public class PlayerPiece : MonoBehaviour
     {
         if (piece != null)
         {
-            Debug.Log("Clicked");
             FindAnyObjectByType<PlayerInteractionHandler>().ClosePossibleMoves();
             FindAnyObjectByType<PlayerInteractionHandler>().SelectPlayerPiece(piece);
             Board board = FindAnyObjectByType<Board>();
