@@ -36,7 +36,7 @@ public class PlayerInteractionHandler : MonoBehaviour
     public void SelectTile(Vector2 tilePos)
     {
         if (selectedPiece.owner == "player")
-            board.MovePiece(selectedPiece, tilePos);
+            board.MovePiece(board.theBoard, selectedPiece, tilePos);
         ClosePossibleMoves();
     }
 

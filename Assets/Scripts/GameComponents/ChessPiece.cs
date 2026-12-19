@@ -20,17 +20,6 @@ public class ChessPiece : ScriptableObject
     public bool isBlocked = false;
     public string owner = "";
 
-    public ChessPiece(ChessPiece other)
-    {
-        pieceType = other.pieceType;
-        currentPosition = other.currentPosition;
-        directions = other.directions;
-        takeDirections = other.takeDirections;
-        maxDistance = other.maxDistance;
-        isBlocked = other.isBlocked;
-        owner = other.owner;
-    }
-
     public void SetUpModel(Transform newParent)
     {
         model = Instantiate(modelPrefab);
@@ -45,7 +34,7 @@ public class ChessPiece : ScriptableObject
         model.GetComponent<PlayerPiece>().piece = this;
     }
 
-    public List<Vector2> PossiblePositions(List<BoardRow> board)
+    public List<Vector2> PossiblePositions(ChessPiece[,] board)
     {
         List<Vector2> adjustedPositions = new List<Vector2>();
         List<Vector2> canMoveTo = new List<Vector2>();
@@ -57,7 +46,7 @@ public class ChessPiece : ScriptableObject
                 Vector2 newPos = directions[j] * (i + 1) + currentPosition;
                 if (newPos.x < 8 && newPos.y < 8 && newPos.x > -1 && newPos.y > -1)
                 {
-                    if (board[(int)newPos.x].column[(int)newPos.y] == null)
+                    if (board[(int)newPos.x, (int)newPos.y] == null)
                     {
                         if (!canceledDirection.Contains(directions[j]))
                             canMoveTo.Add(newPos);
@@ -70,7 +59,7 @@ public class ChessPiece : ScriptableObject
         return canMoveTo;
     }
 
-    public List<Vector2> PossibleTakePositions(List<BoardRow> board)
+    public List<Vector2> PossibleTakePositions(ChessPiece[,] board)
     {
         List<Vector2> canMoveTo = new List<Vector2>();
         List<Vector2> canceledDirection = new List<Vector2>();
@@ -81,9 +70,9 @@ public class ChessPiece : ScriptableObject
                 Vector2 newPos = takeDirections[j] * (i + 1) + currentPosition;
                 if (newPos.x < 8 && newPos.y < 8 && newPos.x > -1 && newPos.y > -1)
                 {
-                    if (board[(int)newPos.x].column[(int)newPos.y] != null)
+                    if (board[(int)newPos.x, (int)newPos.y] != null)
                     {
-                        if (board[(int)newPos.x].column[(int)newPos.y].owner != this.owner &&
+                        if (board[(int)newPos.x, (int)newPos.y].owner != this.owner &&
                             !canceledDirection.Contains(takeDirections[j]))
                         {
                             canMoveTo.Add(newPos);
@@ -103,7 +92,12 @@ public class ChessPiece : ScriptableObject
         currentPosition = newPos;
         model.transform.position = newPos;
         Board board = FindAnyObjectByType<Board>();
-        if (board.CheckForCheck(owner, board.ChessBoard))
-            Debug.LogWarning("YOU Win");
+        if (board.WasOtherKingTaken(owner))
+            Debug.LogWarning(owner + " won!");
+        else
+        {
+            if (owner == "player")
+                FindAnyObjectByType<ChessMiniMax>().EnemyTurn();
+        }
     }
 }

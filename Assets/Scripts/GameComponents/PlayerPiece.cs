@@ -12,8 +12,8 @@ public class PlayerPiece : MonoBehaviour
             FindAnyObjectByType<PlayerInteractionHandler>().ClosePossibleMoves();
             FindAnyObjectByType<PlayerInteractionHandler>().SelectPlayerPiece(piece);
             Board board = FindAnyObjectByType<Board>();
-            List<Vector2> positions = piece.PossiblePositions(board.ChessBoard);
-            List<Vector2> takePositions = piece.PossibleTakePositions(board.ChessBoard);
+            List<Vector2> positions = piece.PossiblePositions(board.theBoard);
+            List<Vector2> takePositions = piece.PossibleTakePositions(board.theBoard);
             FindAnyObjectByType<PlayerInteractionHandler>().ShowPossibleMoves(positions, takePositions);
         }
     }
